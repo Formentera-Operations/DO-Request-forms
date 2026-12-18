@@ -106,9 +106,13 @@ export async function getWells(search?: string): Promise<SnowflakeWell[]> {
 /**
  * Fetch checks from GOLD_DIM_REVENUE_CHECK_REGISTER.
  * Returns CHECK_NUMBER with associated ENTITY_CODE and ENTITY_NAME.
+ *
+ * $0 checks are excluded: ODA records them as voided placeholder check numbers
+ * (Voided flag set, no void date), but the gold table derives VOIDED from the
+ * void date alone, so they show as VOIDED = 'NO' and unreconciled.
  */
 export async function getChecks(search?: string): Promise<SnowflakeCheck[]> {
-  let sql = `SELECT DISTINCT CHECK_NUMBER, ENTITY_CODE, ENTITY_NAME, CHECK_AMOUNT, CHECK_DATE FROM FO_PRODUCTION_DB.GOLD_FINANCIAL.GOLD_DIM_REVENUE_CHECK_REGISTER WHERE CHECK_TYPE = 'CHECK' AND COMPANY_CODE = '200' AND RECONCILED != 'YES'`;
+  let sql = `SELECT DISTINCT CHECK_NUMBER, ENTITY_CODE, ENTITY_NAME, CHECK_AMOUNT, CHECK_DATE FROM FO_PRODUCTION_DB.GOLD_FINANCIAL.GOLD_DIM_REVENUE_CHECK_REGISTER WHERE CHECK_TYPE = 'CHECK' AND COMPANY_CODE = '200' AND RECONCILED != 'YES' AND CHECK_AMOUNT != 0`;
   const binds: any[] = [];
 
   if (search && search.trim()) {
